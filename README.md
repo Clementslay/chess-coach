@@ -74,3 +74,29 @@ PYTHONPATH=. .venv/bin/pytest tests/test_api.py -v
 cd frontend
 npm run build
 ```
+
+---
+
+## 🌐 Deploying Monorepo (Railway & Vercel)
+
+This repository is organized as a unified monorepo with `backend/` and `frontend/` directories:
+
+### 1. Railway (FastAPI Backend + Stockfish)
+1. In [Railway](https://railway.app), create a new project and select **Deploy from GitHub repo** -> `chess-coach`.
+2. Go to **Settings** -> **General**:
+   - Set **Root Directory**: `/backend`
+3. Railway automatically detects `backend/Dockerfile` and installs Stockfish with Python 3.11.
+4. Set health check path to `/api/health` (configured automatically via `backend/railway.json`).
+5. Copy your deployed Railway public domain (e.g., `https://chess-coach-backend.up.railway.app`).
+
+### 2. Vercel (React Vite Frontend)
+1. In [Vercel](https://vercel.com), add a new project and select `chess-coach`.
+2. In Project Settings:
+   - Set **Framework Preset**: `Vite`
+   - Set **Root Directory**: `frontend`
+   - Set **Build Command**: `npm run build`
+   - Set **Output Directory**: `dist`
+3. Under **Environment Variables**:
+   - `VITE_API_URL`: Your Railway backend URL (e.g. `https://chess-coach-backend.up.railway.app`)
+4. Click **Deploy**.
+
