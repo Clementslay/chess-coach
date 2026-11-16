@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: chess-coach-backend
+    runtime: docker
+    plan: free
+    region: oregon
+    envVars:
+      - key: PORT
+        value: 8000
+    healthCheckPath: /api/health
