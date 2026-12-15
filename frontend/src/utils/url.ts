@@ -14,9 +14,9 @@ export function extractMatchUrl(text: string): string {
     return trimmed;
   }
 
-  // 1. Check specifically for Chess.com game URLs (live, daily, analysis, etc.)
-  // Matches live/daily/analysis games with or without http(s):// or www.
-  const chessGamePattern = /(?:https?:\/\/)?(?:www\.)?chess\.com\/(?:game\/(?:live|daily)|(?:analysis\/game\/)?(?:live|daily)|live\/game)\/(\d+)(?:[^\s"'<>()]*)/i;
+  // 1. Check specifically for Chess.com game URLs or relative game paths (live, daily, analysis, etc.)
+  // Matches with or without https://, www., or chess.com/ (e.g. "game/live/12345")
+  const chessGamePattern = /(?:(?:https?:\/\/)?(?:www\.)?chess\.com\/(?:game\/(?:live|daily)|(?:analysis\/)?game|(?:analysis\/game\/)?(?:live|daily)|live\/game)|(?:^|\s)\/?(?:game\/(?:live|daily)|(?:analysis\/)?game|analysis\/game\/(?:live|daily)|live\/game))\/(\d+)(?:[^\s"'<>()]*)/i;
   const chessMatch = trimmed.match(chessGamePattern);
   if (chessMatch) {
     const fullMatched = chessMatch[0];
@@ -48,5 +48,5 @@ export function extractMatchUrl(text: string): string {
  */
 export function containsChessGameUrl(text: string): boolean {
   if (!text) return false;
-  return /(?:https?:\/\/)?(?:www\.)?chess\.com\/(?:game\/(?:live|daily)|(?:analysis\/game\/)?(?:live|daily)|live\/game)\/\d+/i.test(text);
+  return /(?:(?:https?:\/\/)?(?:www\.)?chess\.com\/(?:game\/(?:live|daily)|(?:analysis\/)?game|(?:analysis\/game\/)?(?:live|daily)|live\/game)|(?:^|\s)\/?(?:game\/(?:live|daily)|(?:analysis\/)?game|analysis\/game\/(?:live|daily)|live\/game))\/\d+/i.test(text);
 }

@@ -115,27 +115,37 @@ class ChessComService:
             return collected_games
 
     @staticmethod
+    def _extract_game_id_and_type(text: str) -> tuple[Optional[str], str]:
+        """Extract Chess.com game ID and type ('live' or 'daily') from a URL, path, or ID."""
+        live_match = (
+            re.search(r"chess\.com/(?:game/|analysis/game/)?live/(\d+)", text, re.IGNORECASE)
+            or re.search(r"chess\.com/live/game/(\d+)", text, re.IGNORECASE)
+            or re.search(r"chess\.com/(?:analysis/)?game/(\d+)", text, re.IGNORECASE)
+            or re.search(r"(?:^|\s)/?(?:analysis/)?game/live/(\d+)", text, re.IGNORECASE)
+            or re.search(r"(?:^|\s)/?live/game/(\d+)", text, re.IGNORECASE)
+            or re.search(r"(?:^|\s)/?(?:analysis/)?game/(\d+)", text, re.IGNORECASE)
+        )
+        daily_match = (
+            re.search(r"chess\.com/(?:game/|analysis/game/)?daily/(\d+)", text, re.IGNORECASE)
+            or re.search(r"(?:^|\s)/?(?:analysis/)?game/daily/(\d+)", text, re.IGNORECASE)
+        )
+
+        if live_match:
+            return live_match.group(1), "live"
+        if daily_match:
+            return daily_match.group(1), "daily"
+        if text.isdigit():
+            return text, "live"
+        return None, "live"
+
+    @staticmethod
     async def get_game_pgn(url_or_pgn: str) -> Dict[str, Any]:
         text = url_or_pgn.strip()
         # If input is already raw PGN
         if "[Event " in text or ("1." in text and ("e4" in text or "d4" in text or "Nf3" in text or "c4" in text)):
             return {"pgn": text, "source": "raw_pgn"}
 
-        # Match live game URL
-        live_match = re.search(r"chess\.com/(?:game/|analysis/game/)?live/(\d+)", text) or re.search(r"chess\.com/live/game/(\d+)", text)
-        daily_match = re.search(r"chess\.com/(?:game/|analysis/game/)?daily/(\d+)", text)
-        game_id = None
-        game_type = "live"
-
-        if live_match:
-            game_id = live_match.group(1)
-            game_type = "live"
-        elif daily_match:
-            game_id = daily_match.group(1)
-            game_type = "daily"
-        elif text.isdigit():
-            game_id = text
-            game_type = "live"
+        game_id, game_type = ChessComService._extract_game_id_and_type(text)
 
         if not game_id:
             raise ValueError("Invalid Chess.com match URL or PGN. Please provide a link like 'https://www.chess.com/game/live/184727190848' or paste a PGN.")

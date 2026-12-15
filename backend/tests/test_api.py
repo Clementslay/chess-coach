@@ -68,20 +68,21 @@ def test_chesscom_recent_games():
 
 def test_chesscom_url_regex_extraction():
     from app.services.chesscom_service import ChessComService
-    import asyncio
 
-    # Test regex patterns without network request
+    # Test URL and relative path extraction without network request
     share_text = "Check out this #chess game: edong1824 vs clementslay - https://www.chess.com/game/live/187042582808"
     analysis_text = "Check out https://www.chess.com/analysis/game/live/187042582808?ref=share"
     daily_text = "Daily match https://www.chess.com/game/daily/12345"
 
-    import re
-    match1 = re.search(r"chess\.com/(?:game/|analysis/game/)?live/(\d+)", share_text)
-    assert match1 is not None and match1.group(1) == "187042582808"
-
-    match2 = re.search(r"chess\.com/(?:game/|analysis/game/)?live/(\d+)", analysis_text)
-    assert match2 is not None and match2.group(1) == "187042582808"
-
-    match3 = re.search(r"chess\.com/(?:game/|analysis/game/)?daily/(\d+)", daily_text)
-    assert match3 is not None and match3.group(1) == "12345"
+    assert ChessComService._extract_game_id_and_type(share_text) == ("187042582808", "live")
+    assert ChessComService._extract_game_id_and_type(analysis_text) == ("187042582808", "live")
+    assert ChessComService._extract_game_id_and_type(daily_text) == ("12345", "daily")
+    assert ChessComService._extract_game_id_and_type("game/live/187042582808") == ("187042582808", "live")
+    assert ChessComService._extract_game_id_and_type("/game/live/187042582808") == ("187042582808", "live")
+    assert ChessComService._extract_game_id_and_type("https://www.chess.com/game/187042582808") == ("187042582808", "live")
+    assert ChessComService._extract_game_id_and_type("game/187042582808") == ("187042582808", "live")
+    assert ChessComService._extract_game_id_and_type("/game/187042582808") == ("187042582808", "live")
+    assert ChessComService._extract_game_id_and_type("game/daily/12345") == ("12345", "daily")
+    assert ChessComService._extract_game_id_and_type("https://example.com/game/live/12345") == (None, "live")
+    assert ChessComService._extract_game_id_and_type("https://example.com/game/12345") == (None, "live")
 
